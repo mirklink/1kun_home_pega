@@ -1,0 +1,52 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<title>作品一覧 - 1くん公式サイト</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-shell">
+  <header class="site-banner">
+    <div class="brand">
+      <div class="logo">1</div>
+      <span class="site-title">作品一覧</span>
+    </div>
+    <nav class="nav-links">
+      <a href="assistant.html"><button class="btn-primary">AIと話す</button></a>
+    </nav>
+  </header>
+
+  <main class="card">
+    <h1>作品一覧</h1>
+    <p>1くんが大活躍する作品タイトルをご紹介！</p>
+    
+    <div id="product-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 1.5rem; border-radius: 16px; display: flex; flex-direction: column;">
+        <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--main-red); font-weight: 700;">1/2000~作品</span>
+        <h3 style="margin: 0.5rem 0; font-size: 1.15rem;">The destruction　（破壊）ゲーム!!。２!!（超アプデバージョン。）爆発最高!!バージョン。</h3>
+        <p style="font-size: 0.85rem; flex: 1; margin-bottom: 0.5rem;">仮</p>
+        <button class="btn-secondary dl-prod-btn" style="margin-top: 0.8rem; font-size: 0.75rem; padding: 0.35rem 0.7rem;";><a href="download/sb3/The destruction.sb3" download>📥 ダウンロード</a></button>
+      </div>
+      
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 1.5rem; border-radius: 16px; display: flex; flex-direction: column;">
+        <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--accent-pink); font-weight: 700;">2/2000~作品</span>
+        <h3 style="margin: 0.5rem 0; font-size: 1.15rem;">1くん　宇宙大冒険！（ボイス付き） (修正)</h3>
+        <p style="font-size: 0.85rem; flex: 1; margin-bottom: 0.5rem;">仮</p>
+        <button class="btn-secondary dl-prod-btn" style="margin-top: 0.8rem; font-size: 0.75rem; padding: 0.35rem 0.7rem"><a href="download/sb3/1くん　宇宙大冒険！（ボイス付き） (修正).sb3" download>📥 ダウンロード</a></button>
+      </div>
+    </div>
+    
+    <!-- Developer Tool panel entry -->
+    <div id="developer-panel-container"></div>
+    
+    <div style="margin-top: 1.5rem;">
+      <a href="index.html" style="text-decoration: none;"><button id="mannnaka" class="btn-secondary" style="width: 100%;">戻る</button></a>
+    </div>
+  </main>
+</div>
+</body>
+</html>

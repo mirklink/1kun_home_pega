@@ -1,0 +1,149 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ログイン - 1くん公式サイト</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script src="auth.js"></script>
+<style>
+  /* ログイン画面専用の補正スタイル */
+  .login-card {
+      width: min(400px, 100%);
+      margin: 10vh auto;
+  }
+  .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+  }
+  .form-group label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+  }
+  .error-message {
+      color: #ff5555;
+      font-size: 0.85rem;
+      min-height: 1.2rem;
+      margin-bottom: 1rem;
+      display: none;
+  }
+  .success-message {
+      color: #55ff55;
+      font-size: 0.85rem;
+      min-height: 1.2rem;
+      margin-bottom: 1rem;
+      display: none;
+  }
+  .toggle-link {
+      font-size: 0.85rem;
+      color: var(--accent-pink);
+      text-decoration: underline;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <main class="card login-card">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem;">
+      <div class="logo">1</div>
+      <h1 id="form-title">ログイン</h1>
+      <p id="form-desc" style="font-size: 0.85rem; text-align: center;">1くん公式サイトへログインしてください</p>
+    </div>
+
+    <!-- Error/Success status -->
+    <div id="error-alert" class="error-message"></div>
+    <div id="success-alert" class="success-message"></div>
+
+    <form id="auth-form" onsubmit="handleAuth(event)">
+      <div class="form-group">
+        <label for="username">ユーザー名</label>
+        <input type="text" id="username" class="text-input" required autocomplete="username">
+      </div>
+      
+      <div class="form-group">
+        <label for="password">パスワード</label>
+        <input type="password" id="password" class="text-input" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" id="submit-btn" style="width: 100%; padding: 0.85rem; margin-top: 0.5rem;">ログイン</button>
+    </form>
+
+    <div id="toggle-view" class="toggle-link" onclick="toggleFormMode()">新規アカウント登録はこちら</div>
+  </main>
+</div>
+
+<script>
+  let isLoginMode = true;
+  const formTitle = document.getElementById('form-title');
+  const formDesc = document.getElementById('form-desc');
+  const submitBtn = document.getElementById('submit-btn');
+  const toggleView = document.getElementById('toggle-view');
+  const errorAlert = document.getElementById('error-alert');
+  const successAlert = document.getElementById('success-alert');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+
+  // ログイン・登録画面の切り替え
+  function toggleFormMode() {
+      isLoginMode = !isLoginMode;
+      errorAlert.style.display = 'none';
+      successAlert.style.display = 'none';
+      usernameInput.value = '';
+      passwordInput.value = '';
+
+      if (isLoginMode) {
+          formTitle.textContent = 'ログイン';
+          formDesc.textContent = '1くん公式サイトへログインしてください';
+          submitBtn.textContent = 'ログイン';
+          toggleView.textContent = '新規アカウント登録はこちら';
+      } else {
+          formTitle.textContent = 'アカウント登録';
+          formDesc.textContent = 'ユーザー名とパスワードを入力してください';
+          submitBtn.textContent = '登録する';
+          toggleView.textContent = '既にアカウントをお持ちの方はこちら';
+      }
+  }
+
+  // フォーム送信ハンドラ
+  function handleAuth(event) {
+      event.preventDefault();
+      errorAlert.style.display = 'none';
+      successAlert.style.display = 'none';
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (isLoginMode) {
+          // ログイン実行
+          const res = window.Auth.login(username, password);
+          if (res.success) {
+              window.location.href = 'index.html';
+          } else {
+              errorAlert.textContent = res.message;
+              errorAlert.style.display = 'block';
+          }
+      } else {
+          // ユーザー登録実行
+          const res = window.Auth.register(username, password);
+          if (res.success) {
+              successAlert.textContent = '登録が完了しました！ログインモードに切り替えます...';
+              successAlert.style.display = 'block';
+              setTimeout(() => {
+                  toggleFormMode();
+                  usernameInput.value = username;
+              }, 1500);
+          } else {
+              errorAlert.textContent = res.message;
+              errorAlert.style.display = 'block';
+          }
+      }
+  }
+</script>
+</body>
+</html>

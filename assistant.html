@@ -1,0 +1,127 @@
+<!DOCTYPE HTML>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<title>1くんAIアシスタント - 1くん公式サイト</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script src="assistant.js" defer></script>
+</head>
+<body>
+<div class="page-shell">
+  <!-- Top Banner -->
+  <header class="site-banner">
+    <div class="brand">
+      <div class="logo">1</div>
+      <span class="site-title">1くんAIアシスタント</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.8rem;">
+      <button id="open-settings-btn" class="settings-toggle" title="AI設定">⚙️</button>
+      <a href="index.html" style="text-decoration: none;"><button class="btn-secondary">戻る</button></a>
+    </div>
+  </header>
+
+  <!-- ChatGPT-like Layout -->
+  <main class="assistant-layout">
+    <!-- Sidebar Overlay for mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Left Sidebar (History & Actions) -->
+    <aside id="chat-sidebar" class="chat-sidebar">
+      <div class="sidebar-header">
+        <button id="new-chat-btn" class="btn-primary" style="width: 100%; font-size: 0.85rem; padding: 0.6rem;">+ 新しいチャット</button>
+      </div>
+      
+      <!-- Thread History list -->
+      <div id="history-list" class="sidebar-history-list">
+        <!-- Dynmically loaded history threads -->
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="clear-history-btn" class="btn-secondary" style="width: 100%; font-size: 0.8rem; padding: 0.5rem; justify-content: center; color: var(--main-red);">会話履歴を消去</button>
+        <div style="font-size: 0.8rem; text-align: center; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 0.5rem;">
+          プラン: <strong id="user-plan-badge" style="color: var(--accent-pink);">Guest</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Chat Area -->
+    <div class="chat-main">
+      <!-- Chat Header (Model selector & Mobile toggle) -->
+      <div class="chat-header-bar">
+        <button id="sidebar-toggle" class="sidebar-toggle-btn" title="履歴メニュー">☰</button>
+        
+        <!-- Model Selector (Button group) -->
+        <div class="model-selector-wrapper">
+          <span class="model-label">モデル:</span>
+          <div id="model-buttons" class="model-buttons-group">
+            <!-- Buttons dynamically loaded based on user plan -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat History bubbles -->
+      <div id="chat-history" class="chat-history">
+        <div class="chat-bubble bubble-bot">
+          やあ！ボクはすうじの「1」がロボットになった1くんだよ！<br>
+          赤い未来が動き出す！ボクについて何でも聞いてね！
+        </div>
+      </div>
+
+      <!-- Guest limit count indicator banner -->
+      <div id="guest-limit-box" class="guest-limit-banner" style="display: none;">
+        <span>ゲスト会話数制限: <strong id="guest-count-text">0</strong> / 40 回</span>
+        <span>(ログインすると無制限になるよ！)</span>
+      </div>
+
+      <!-- Input Form -->
+      <div class="chat-input-area">
+        <textarea id="chat-input" class="chat-input" placeholder="1くんにメッセージを送る... (Enterで送信, Shift+Enterで改行)" rows="1" autocomplete="off"></textarea>
+        <button id="send-btn" class="btn-primary">送信</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- API settings Modal -->
+<div id="settings-modal" class="modal-backdrop">
+  <div class="modal-card" style="max-width: 440px;">
+    <h2>AI接続設定</h2>
+    <p style="font-size: 0.82rem; color: var(--text-muted);">接続するAIのプロバイダと設定を入力してください。LM Studio等を利用して他PCから接続することも可能です。</p>
+    
+    <div class="input-group">
+      <label for="ai-provider-select">AIプロバイダ</label>
+      <select id="ai-provider-select" class="text-input" style="background: #151515;">
+        <option value="simulation">1くんシミュレータ (API不要)</option>
+        <option value="gemini">Gemini API (クラウド)</option>
+        <option value="local">ローカルAI (LM Studio等 / OpenAI互換)</option>
+      </select>
+    </div>
+
+    <!-- Gemini settings -->
+    <div id="gemini-settings-group" class="input-group" style="display: none;">
+      <label for="api-key-input">Gemini APIキー</label>
+      <input type="password" id="api-key-input" class="text-input" placeholder="AIZAy...">
+    </div>
+
+    <!-- Local AI settings -->
+    <div id="local-settings-group" class="input-group" style="display: none;">
+      <label for="api-base-url-input">APIベースURL</label>
+      <input type="text" id="api-base-url-input" class="text-input" placeholder="http://localhost:1234/v1">
+      <span style="font-size: 0.75rem; color: var(--text-muted);">他PCから接続する場合は、そのPCのIPアドレスを指定してください。</span>
+      
+      <label for="api-model-input" style="margin-top: 0.5rem;">使用するモデル名 (フォールバック)</label>
+      <input type="text" id="api-model-input" class="text-input" placeholder="qwen2.5-coder-7b-instruct">
+      
+      <button id="fetch-local-models-btn" class="btn-secondary" style="margin-top: 0.5rem; font-size: 0.8rem; padding: 0.4rem 0.8rem; justify-content: center;">🔄 ロード中モデルを取得</button>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.8rem;">
+      <button id="close-settings-btn" class="btn-secondary">閉じる</button>
+      <button id="save-settings-btn" class="btn-primary">保存</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
